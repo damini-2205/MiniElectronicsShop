@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Electronics Shop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">⚡ MiniElectronics</div>
+
+    <nav>
+    <a href="/">Home</a>
+    <a href="#products">Shop</a>
+    <a href="#cart">🛒 Cart ({{ cart_count }})</a>
+    <a href="#about">About Us</a>
+</nav>
+
+    <a href="#products" class="nav-button">Explore Store →</a>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Discover the Latest Electronics</h1>
+
+        <p>
+            Explore laptops, smartphones, headphones, smartwatches
+            and more at amazing prices.
+        </p>
+
+        <a href="#products" class="hero-button">Shop Now →</a>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <h3>🚚 Fast Delivery</h3>
+        <p>Get your favourite gadgets delivered.</p>
+    </div>
+
+    <div class="feature">
+        <h3>⭐ Quality Products</h3>
+        <p>Discover reliable electronics.</p>
+    </div>
+
+    <div class="feature">
+        <h3>💳 Easy Shopping</h3>
+        <p>Enjoy a simple shopping experience.</p>
+    </div>
+</section>
+
+<section class="products-section" id="products">
+    <h2>Our Products</h2>
+    <p class="section-description">Explore our latest electronics collection.</p>
+
+    <div class="product-controls">
+        <input type="text" id="searchInput" placeholder="Search products...">
+
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="computers">Computers</option>
+            <option value="mobiles">Mobiles</option>
+            <option value="audio">Audio</option>
+            <option value="wearables">Wearables</option>
+            <option value="accessories">Accessories</option>
+        </select>
+    </div>
+
+    <div class="product-container" id="productContainer">
+
+        {% for product in products %}
+        <div class="product-card" data-category="{{ product.category|lower }}">
+
+            <div class="product-image">
+                <img src="{{ product.image }}"
+                     alt="{{ product.name }}"
+                     loading="lazy"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+
+                <div class="image-fallback">Image unavailable</div>
+                <span class="category-label">{{ product.category }}</span>
+            </div>
+
+            <div class="product-details">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description }}</p>
+
+                <div class="product-bottom">
+                    <span class="price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                    <a href="{{ url_for('add_to_cart', product_id=product.id) }}"
+   class="hero-button add-cart-button"
+   onclick="alert('{{ product.name }} added to cart!')">
+    Add to Cart
+</a>
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <p id="noResults" style="display:none;">No products found.</p>
+</section>
+
+
+<!-- SHOPPING CART SECTION -->
+
+
+<!-- SHOPPING CART SECTION -->
+
+<section class="cart-container" id="cart">
+
+    <h1>🛒 Your Shopping Cart (<span id="cart-count">{{ cart_count }}</span> items)</h1>
+
+    {% if cart_items %}
+
+    <div class="cart-items" id="cart-items">
+
+        {% for item in cart_items %}
+
+        <div class="cart-item"
+             id="cart-item-{{ item.product.id }}"
+             data-price="{{ item.product.price }}">
+
+            <img src="{{ item.product.image }}"
+                 alt="{{ item.product.name }}"
+                 class="cart-product-image">
+
+            <div class="cart-details">
+
+                <h3>{{ item.product.name }}</h3>
+
+                <p>Price: ₹{{ "{:,.0f}".format(item.product.price) }}</p>
+
+                <div class="quantity-controls">
+
+                    <button type="button"
+                            class="quantity-btn"
+                            onclick="updateCart({{ item.product.id }}, 'decrease')">
+                        −
+                    </button>
+
+                    <span id="quantity-{{ item.product.id }}">
+                        {{ item.quantity }}
+                    </span>
+
+                    <button type="button"
+                            class="quantity-btn"
+                            onclick="updateCart({{ item.product.id }}, 'increase')">
+                        +
+                    </button>
+
+                </div>
+
+                <strong>
+                    Subtotal: ₹<span id="subtotal-{{ item.product.id }}">{{ "{:,.0f}".format(item.item_total) }}</span>
+                </strong>
+
+                <br><br>
+
+                <button type="button"
+                        class="remove-btn"
+                        onclick="removeCartItem({{ item.product.id }})">
+                    Remove
+                </button>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="cart-total" id="cart-total-section">
+
+        <h2>Total: ₹<span id="cart-total">{{ "{:,.0f}".format(total) }}</span></h2>
+
+        <a href="#products" class="hero-button">Continue Shopping</a>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-cart" id="empty-cart">
+
+        <h2>Your cart is empty!</h2>
+
+        <p>Explore our products and add your favourite gadgets.</p>
+
+        <a href="#products" class="hero-button">Start Shopping</a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+
+<section class="about-section" id="about">
+    <h2>About MiniElectronics</h2>
+
+    <p>
+        MiniElectronics is your destination for modern electronic
+        gadgets and accessories. We aim to make technology accessible
+        through quality products and a simple shopping experience.
+    </p>
+</section>
+
+<footer>
+    <p>© 2026 MiniElectronics. All Rights Reserved.</p>
+</footer>
+
+<script>
+function addToCart(productName) {
+    alert(productName + " added to cart!");
+}
+
+
+// UPDATE QUANTITY WITHOUT PAGE RELOAD
+
+async function updateCart(productId, action) {
+
+    try {
+
+        const response = await fetch(
+            `/update-cart/${productId}/${action}`
+        );
+
+        const result = await response.json();
+
+        if (result.success) {
+
+            const quantity = result.cart[productId];
+
+            const cartItem = document.getElementById(
+                `cart-item-${productId}`
+            );
+
+            if (quantity === undefined) {
+                cartItem.remove();
+            } else {
+
+                document.getElementById(
+                    `quantity-${productId}`
+                ).textContent = quantity;
+
+                const price = Number(cartItem.dataset.price);
+
+                document.getElementById(
+                    `subtotal-${productId}`
+                ).textContent = (price * quantity).toLocaleString("en-IN");
+            }
+
+            calculateCartTotal();
+        }
+
+    } catch (error) {
+
+        console.error("Cart update failed:", error);
+        alert("Unable to update cart. Please try again.");
+
+    }
+}
+
+
+// REMOVE PRODUCT WITHOUT PAGE RELOAD
+
+async function removeCartItem(productId) {
+
+    try {
+
+        const response = await fetch(
+            `/remove-from-cart/${productId}`
+        );
+
+        const result = await response.json();
+
+        if (result.success) {
+
+            const cartItem = document.getElementById(
+                `cart-item-${productId}`
+            );
+
+            if (cartItem) {
+                cartItem.remove();
+            }
+
+            calculateCartTotal();
+        }
+
+    } catch (error) {
+
+        console.error("Remove item failed:", error);
+        alert("Unable to remove product. Please try again.");
+
+    }
+}
+
+
+// RECALCULATE CART TOTAL AND ITEM COUNT
+
+function calculateCartTotal() {
+
+    const cartItems = document.querySelectorAll(".cart-item");
+
+    let total = 0;
+    let count = 0;
+
+    cartItems.forEach(item => {
+
+        const productId = item.id.replace("cart-item-", "");
+
+        const price = Number(item.dataset.price);
+
+        const quantityElement = document.getElementById(
+            `quantity-${productId}`
+        );
+
+        const quantity = Number(quantityElement.textContent.trim());
+
+        total += price * quantity;
+        count += quantity;
+
+    });
+
+    const countElement = document.getElementById("cart-count");
+    const totalElement = document.getElementById("cart-total");
+
+    if (countElement) {
+        countElement.textContent = count;
+    }
+
+    if (totalElement) {
+        totalElement.textContent = total.toLocaleString("en-IN");
+    }
+
+    // Show empty cart message when the last product is removed
+
+    if (cartItems.length === 0) {
+
+        const cartItemsContainer = document.getElementById("cart-items");
+        const totalSection = document.getElementById("cart-total-section");
+
+        if (cartItemsContainer) {
+            cartItemsContainer.remove();
+        }
+
+        if (totalSection) {
+            totalSection.remove();
+        }
+
+        const emptyCart = document.createElement("div");
+
+        emptyCart.className = "empty-cart";
+        emptyCart.id = "empty-cart";
+
+        emptyCart.innerHTML = `
+            <h2>Your cart is empty!</h2>
+            <p>Explore our products and add your favourite gadgets.</p>
+            <a href="#products" class="hero-button">Start Shopping</a>
+        `;
+
+        document.getElementById("cart").appendChild(emptyCart);
+    }
+}
+
+
+// SEARCH AND CATEGORY FILTER
+
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const productCards = document.querySelectorAll(".product-card");
+const noResults = document.getElementById("noResults");
+
+function filterProducts() {
+
+    if (!searchInput || !categoryFilter) return;
+
+    const searchText = searchInput.value.toLowerCase();
+    const selectedCategory = categoryFilter.value;
+
+    let visibleCount = 0;
+
+    productCards.forEach(card => {
+
+        const productName = card.querySelector("h3").textContent.toLowerCase();
+        const category = card.dataset.category;
+
+        const matchesSearch = productName.includes(searchText);
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            category === selectedCategory;
+
+        if (matchesSearch && matchesCategory) {
+
+            card.style.display = "block";
+            visibleCount++;
+
+        } else {
+
+            card.style.display = "none";
+
+        }
+    });
+
+    if (noResults) {
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+}
+
+if (searchInput) {
+    searchInput.addEventListener("input", filterProducts);
+}
+
+if (categoryFilter) {
+    categoryFilter.addEventListener("change", filterProducts);
+}
+
+</script>
+</body>
+</html>
