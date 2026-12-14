@@ -1,9 +1,8 @@
-
+import os
 from flask import Flask, render_template, session, redirect, url_for, jsonify
 
 app = Flask(__name__)
-app.secret_key = "mini-electronics-secret-key-change-later"
-
+app.secret_key = os.environ.get("SECRET_KEY")
 products = [
     {
         "id": 1,
@@ -169,6 +168,5 @@ def view_cart():
         total=total
     )
 
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)
