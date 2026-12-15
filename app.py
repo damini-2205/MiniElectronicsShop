@@ -1,6 +1,8 @@
 import os
+import json
 
 import pymysql
+import boto3
 from dotenv import load_dotenv
 from flask import (
     Flask,
@@ -16,6 +18,13 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY")
+
+lambda_client = boto3.client(
+    "lambda",
+    region_name=os.getenv("AWS_REGION", "us-east-1")
+)
+
+LAMBDA_FUNCTION_NAME = os.getenv("LAMBDA_FUNCTION_NAME")
 
 
 def get_db_connection():
@@ -211,6 +220,24 @@ def checkout():
                 )
 
         connection.commit()
+
+        # Send order notification through AWS Lambda.
+        try:
+            payload = {
+                "order_id": int(order_id),
+                "customer_name": customer_name,
+                "customer_email": customer_email,
+                "order_total": float(total),
+            }
+
+            lambda_client.invoke(
+                FunctionName=LAMBDA_FUNCTION_NAME,
+                InvocationType="Event",
+                Payload=json.dumps(payload).encode("utf-8"),
+            )
+
+        except Exception:
+            app.logger.exception("Order notification Lambda invocation failed")
 
         # Remove only the products included in this order.
         for product_id in selected_cart:
