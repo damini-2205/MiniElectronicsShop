@@ -105,9 +105,11 @@
     {% if cart_items %}
     <div class="cart-items" id="cart-items">
         {% for item in cart_items %}
-        <div class="cart-item"
-             id="cart-item-{{ item.product.id }}"
-             data-price="{{ item.product.price }}">
+        
+         <div class="cart-item"
+     id="cart-item-{{ item.product.id }}"
+     data-price="{{ item.product.price }}"
+     data-product-name="{{ item.product.name }}">
 
             <img src="{{ item.product.image }}"
                  alt="{{ item.product.name }}"
@@ -165,6 +167,13 @@
 
         <div class="checkout-section">
             <h2>Checkout</h2>
+
+             <div id="checkout-summary" class="order-summary">
+    <h3>Order Summary</h3>
+</div>
+
+
+
             <form id="checkout-form" action="{{ url_for('checkout') }}" method="POST">
                 <label for="customer-name">Full Name</label>
                 <input id="customer-name"
@@ -269,6 +278,9 @@ function calculateCartTotal() {
     const cartItems = document.querySelectorAll(".cart-item");
     let selectedTotal = 0;
     let itemCount = 0;
+      const summary = document.getElementById("checkout-summary");
+let summaryHTML = "<h3>Order Summary</h3>";
+let summaryTotal = 0;	
 
     cartItems.forEach((item) => {
         const productId = item.id.replace("cart-item-", "");
@@ -281,10 +293,24 @@ function calculateCartTotal() {
         const checkbox = item.querySelector('input[name="selected_products"]');
 
         itemCount += quantity;
+      if (checkbox && checkbox.checked) {
+    const productName = item.dataset.productName;
+    const subtotal = price * quantity;
 
-        if (checkbox && checkbox.checked) {
-            selectedTotal += price * quantity;
-        }
+    selectedTotal += subtotal;
+    summaryTotal += subtotal;
+
+    summaryHTML += `
+        <div class="summary-item">
+            <p><strong>${productName}</strong></p>
+            <p>Quantity: ${quantity}</p>
+            <p>Unit Price: ₹${price.toLocaleString("en-IN")}</p>
+            <p>Subtotal: ₹${subtotal.toLocaleString("en-IN")}</p>
+            <hr>
+        </div>
+    `;
+}
+        
     });
 
     const countElement = document.getElementById("cart-count");
@@ -294,6 +320,13 @@ function calculateCartTotal() {
     if (countElement) countElement.textContent = itemCount;
     if (navCountElement) navCountElement.textContent = itemCount;
     if (totalElement) totalElement.textContent = selectedTotal.toLocaleString("en-IN");
+if (summary) {
+    summaryHTML += `
+        <h3>Final Total: ₹${summaryTotal.toLocaleString("en-IN")}</h3>
+    `;
+    summary.innerHTML = summaryHTML;
+}
+
 
     // Replace the cart contents with the empty-cart message when no items remain.
     if (cartItems.length === 0) {
