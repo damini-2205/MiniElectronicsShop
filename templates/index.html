@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,31 +6,26 @@
     <title>Mini Electronics Shop</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
 
 <header class="navbar">
     <div class="logo">⚡ MiniElectronics</div>
-
     <nav>
-    <a href="/">Home</a>
-    <a href="#products">Shop</a>
-    <a href="#cart">🛒 Cart ({{ cart_count }})</a>
-    <a href="#about">About Us</a>
-</nav>
-
+        <a href="/">Home</a>
+        <a href="#products">Shop</a>
+        <a href="#cart">🛒 Cart (<span id="nav-cart-count">{{ cart_count }}</span>)</a>
+        <a href="#about">About Us</a>
+    </nav>
     <a href="#products" class="nav-button">Explore Store →</a>
 </header>
 
 <section class="hero">
     <div class="hero-content">
         <h1>Discover the Latest Electronics</h1>
-
         <p>
             Explore laptops, smartphones, headphones, smartwatches
             and more at amazing prices.
         </p>
-
         <a href="#products" class="hero-button">Shop Now →</a>
     </div>
 </section>
@@ -41,12 +35,10 @@
         <h3>🚚 Fast Delivery</h3>
         <p>Get your favourite gadgets delivered.</p>
     </div>
-
     <div class="feature">
         <h3>⭐ Quality Products</h3>
         <p>Discover reliable electronics.</p>
     </div>
-
     <div class="feature">
         <h3>💳 Easy Shopping</h3>
         <p>Enjoy a simple shopping experience.</p>
@@ -59,7 +51,6 @@
 
     <div class="product-controls">
         <input type="text" id="searchInput" placeholder="Search products...">
-
         <select id="categoryFilter">
             <option value="all">All Categories</option>
             <option value="computers">Computers</option>
@@ -71,16 +62,13 @@
     </div>
 
     <div class="product-container" id="productContainer">
-
         {% for product in products %}
         <div class="product-card" data-category="{{ product.category|lower }}">
-
             <div class="product-image">
                 <img src="{{ product.image }}"
                      alt="{{ product.name }}"
                      loading="lazy"
                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-
                 <div class="image-fallback">Image unavailable</div>
                 <span class="category-label">{{ product.category }}</span>
             </div>
@@ -88,41 +76,35 @@
             <div class="product-details">
                 <h3>{{ product.name }}</h3>
                 <p>{{ product.description }}</p>
-
                 <div class="product-bottom">
                     <span class="price">₹{{ "{:,.0f}".format(product.price) }}</span>
                     <a href="{{ url_for('add_to_cart', product_id=product.id) }}"
-   class="hero-button add-cart-button"
-   onclick="alert('{{ product.name }} added to cart!')">
-    Add to Cart
-</a>
+                       class="hero-button add-cart-button">
+                        Add to Cart
+                    </a>
                 </div>
             </div>
-
         </div>
         {% endfor %}
-
     </div>
 
     <p id="noResults" style="display:none;">No products found.</p>
 </section>
 
-
-<!-- SHOPPING CART SECTION -->
-
-
-<!-- SHOPPING CART SECTION -->
-
 <section class="cart-container" id="cart">
-
     <h1>🛒 Your Shopping Cart (<span id="cart-count">{{ cart_count }}</span> items)</h1>
 
+    {% if order_id %}
+    <div class="checkout-section">
+        <h2>Order Placed Successfully!</h2>
+        <p>Thank you for shopping with us.</p>
+        <h3>Your Order ID: #{{ order_id }}</h3>
+    </div>
+    {% endif %}
+
     {% if cart_items %}
-
     <div class="cart-items" id="cart-items">
-
         {% for item in cart_items %}
-
         <div class="cart-item"
              id="cart-item-{{ item.product.id }}"
              data-price="{{ item.product.price }}">
@@ -132,29 +114,33 @@
                  class="cart-product-image">
 
             <div class="cart-details">
-
                 <h3>{{ item.product.name }}</h3>
+
+                <label>
+                    <input type="checkbox"
+                           name="selected_products"
+                           value="{{ item.product.id }}"
+                           form="checkout-form"
+                           checked>
+                    Purchase this product
+                </label>
 
                 <p>Price: ₹{{ "{:,.0f}".format(item.product.price) }}</p>
 
                 <div class="quantity-controls">
-
                     <button type="button"
                             class="quantity-btn"
                             onclick="updateCart({{ item.product.id }}, 'decrease')">
                         −
                     </button>
 
-                    <span id="quantity-{{ item.product.id }}">
-                        {{ item.quantity }}
-                    </span>
+                    <span id="quantity-{{ item.product.id }}">{{ item.quantity }}</span>
 
                     <button type="button"
                             class="quantity-btn"
                             onclick="updateCart({{ item.product.id }}, 'increase')">
                         +
                     </button>
-
                 </div>
 
                 <strong>
@@ -168,44 +154,48 @@
                         onclick="removeCartItem({{ item.product.id }})">
                     Remove
                 </button>
-
             </div>
-
         </div>
-
         {% endfor %}
-
     </div>
 
     <div class="cart-total" id="cart-total-section">
-
-        <h2>Total: ₹<span id="cart-total">{{ "{:,.0f}".format(total) }}</span></h2>
-
+        <h2>Selected Total: ₹<span id="cart-total">{{ "{:,.0f}".format(total) }}</span></h2>
         <a href="#products" class="hero-button">Continue Shopping</a>
 
+        <div class="checkout-section">
+            <h2>Checkout</h2>
+            <form id="checkout-form" action="{{ url_for('checkout') }}" method="POST">
+                <label for="customer-name">Full Name</label>
+                <input id="customer-name"
+                       type="text"
+                       name="customer_name"
+                       placeholder="Enter your full name"
+                       required>
+
+                <label for="customer-email">Email Address</label>
+                <input id="customer-email"
+                       type="email"
+                       name="customer_email"
+                       placeholder="Enter your email"
+                       required>
+
+                <button type="submit" class="hero-button">Place Order</button>
+            </form>
+        </div>
     </div>
 
     {% else %}
-
     <div class="empty-cart" id="empty-cart">
-
         <h2>Your cart is empty!</h2>
-
         <p>Explore our products and add your favourite gadgets.</p>
-
         <a href="#products" class="hero-button">Start Shopping</a>
-
     </div>
-
     {% endif %}
-
 </section>
-
-
 
 <section class="about-section" id="about">
     <h2>About MiniElectronics</h2>
-
     <p>
         MiniElectronics is your destination for modern electronic
         gadgets and accessories. We aim to make technology accessible
@@ -218,213 +208,159 @@
 </footer>
 
 <script>
-function addToCart(productName) {
-    alert(productName + " added to cart!");
-}
+"use strict";
 
-
-// UPDATE QUANTITY WITHOUT PAGE RELOAD
-
+// Update the cart quantity without reloading the page.
 async function updateCart(productId, action) {
-
     try {
-
-        const response = await fetch(
-            `/update-cart/${productId}/${action}`
-        );
-
+        const response = await fetch(`/update-cart/${productId}/${action}`);
         const result = await response.json();
 
-        if (result.success) {
-
-            const quantity = result.cart[productId];
-
-            const cartItem = document.getElementById(
-                `cart-item-${productId}`
-            );
-
-            if (quantity === undefined) {
-                cartItem.remove();
-            } else {
-
-                document.getElementById(
-                    `quantity-${productId}`
-                ).textContent = quantity;
-
-                const price = Number(cartItem.dataset.price);
-
-                document.getElementById(
-                    `subtotal-${productId}`
-                ).textContent = (price * quantity).toLocaleString("en-IN");
-            }
-
-            calculateCartTotal();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Cart update failed.");
         }
 
-    } catch (error) {
+        const cartItem = document.getElementById(`cart-item-${productId}`);
+        if (!cartItem) return;
 
+        const quantity = result.cart[String(productId)];
+
+        if (quantity === undefined) {
+            cartItem.remove();
+        } else {
+            document.getElementById(`quantity-${productId}`).textContent = quantity;
+
+            const price = Number(cartItem.dataset.price);
+            document.getElementById(`subtotal-${productId}`).textContent =
+                (price * quantity).toLocaleString("en-IN");
+        }
+
+        calculateCartTotal();
+    } catch (error) {
         console.error("Cart update failed:", error);
-        alert("Unable to update cart. Please try again.");
-
+        alert("Unable to update the cart. Please try again.");
     }
 }
 
-
-// REMOVE PRODUCT WITHOUT PAGE RELOAD
-
+// Remove one product from the cart without reloading the page.
 async function removeCartItem(productId) {
-
     try {
-
-        const response = await fetch(
-            `/remove-from-cart/${productId}`
-        );
-
+        const response = await fetch(`/remove-from-cart/${productId}`);
         const result = await response.json();
 
-        if (result.success) {
-
-            const cartItem = document.getElementById(
-                `cart-item-${productId}`
-            );
-
-            if (cartItem) {
-                cartItem.remove();
-            }
-
-            calculateCartTotal();
+        if (!response.ok || !result.success) {
+            throw new Error("Remove item failed.");
         }
 
+        const cartItem = document.getElementById(`cart-item-${productId}`);
+        if (cartItem) {
+            cartItem.remove();
+        }
+
+        calculateCartTotal();
     } catch (error) {
-
         console.error("Remove item failed:", error);
-        alert("Unable to remove product. Please try again.");
-
+        alert("Unable to remove the product. Please try again.");
     }
 }
 
-
-// RECALCULATE CART TOTAL AND ITEM COUNT
-
+// Recalculate the selected purchase total and the total number of cart items.
 function calculateCartTotal() {
-
     const cartItems = document.querySelectorAll(".cart-item");
+    let selectedTotal = 0;
+    let itemCount = 0;
 
-    let total = 0;
-    let count = 0;
-
-    cartItems.forEach(item => {
-
+    cartItems.forEach((item) => {
         const productId = item.id.replace("cart-item-", "");
-
         const price = Number(item.dataset.price);
+        const quantityElement = document.getElementById(`quantity-${productId}`);
 
-        const quantityElement = document.getElementById(
-            `quantity-${productId}`
-        );
+        if (!quantityElement) return;
 
         const quantity = Number(quantityElement.textContent.trim());
+        const checkbox = item.querySelector('input[name="selected_products"]');
 
-        total += price * quantity;
-        count += quantity;
+        itemCount += quantity;
 
+        if (checkbox && checkbox.checked) {
+            selectedTotal += price * quantity;
+        }
     });
 
     const countElement = document.getElementById("cart-count");
+    const navCountElement = document.getElementById("nav-cart-count");
     const totalElement = document.getElementById("cart-total");
 
-    if (countElement) {
-        countElement.textContent = count;
-    }
+    if (countElement) countElement.textContent = itemCount;
+    if (navCountElement) navCountElement.textContent = itemCount;
+    if (totalElement) totalElement.textContent = selectedTotal.toLocaleString("en-IN");
 
-    if (totalElement) {
-        totalElement.textContent = total.toLocaleString("en-IN");
-    }
-
-    // Show empty cart message when the last product is removed
-
+    // Replace the cart contents with the empty-cart message when no items remain.
     if (cartItems.length === 0) {
-
         const cartItemsContainer = document.getElementById("cart-items");
         const totalSection = document.getElementById("cart-total-section");
 
-        if (cartItemsContainer) {
-            cartItemsContainer.remove();
+        if (cartItemsContainer) cartItemsContainer.remove();
+        if (totalSection) totalSection.remove();
+
+        if (!document.getElementById("empty-cart")) {
+            const emptyCart = document.createElement("div");
+            emptyCart.className = "empty-cart";
+            emptyCart.id = "empty-cart";
+            emptyCart.innerHTML = `
+                <h2>Your cart is empty!</h2>
+                <p>Explore our products and add your favourite gadgets.</p>
+                <a href="#products" class="hero-button">Start Shopping</a>
+            `;
+            document.getElementById("cart").appendChild(emptyCart);
         }
-
-        if (totalSection) {
-            totalSection.remove();
-        }
-
-        const emptyCart = document.createElement("div");
-
-        emptyCart.className = "empty-cart";
-        emptyCart.id = "empty-cart";
-
-        emptyCart.innerHTML = `
-            <h2>Your cart is empty!</h2>
-            <p>Explore our products and add your favourite gadgets.</p>
-            <a href="#products" class="hero-button">Start Shopping</a>
-        `;
-
-        document.getElementById("cart").appendChild(emptyCart);
     }
 }
 
+// Recalculate the displayed total whenever a purchase checkbox changes.
+document.querySelectorAll('input[name="selected_products"]').forEach((checkbox) => {
+    checkbox.addEventListener("change", calculateCartTotal);
+});
 
-// SEARCH AND CATEGORY FILTER
+// Set the correct selected total when the page first loads.
+calculateCartTotal();
 
+// Search and category filtering.
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 const productCards = document.querySelectorAll(".product-card");
 const noResults = document.getElementById("noResults");
 
 function filterProducts() {
-
     if (!searchInput || !categoryFilter) return;
 
     const searchText = searchInput.value.toLowerCase();
     const selectedCategory = categoryFilter.value;
-
     let visibleCount = 0;
 
-    productCards.forEach(card => {
-
+    productCards.forEach((card) => {
         const productName = card.querySelector("h3").textContent.toLowerCase();
         const category = card.dataset.category;
-
         const matchesSearch = productName.includes(searchText);
-
         const matchesCategory =
-            selectedCategory === "all" ||
-            category === selectedCategory;
+            selectedCategory === "all" || category === selectedCategory;
 
         if (matchesSearch && matchesCategory) {
-
             card.style.display = "block";
-            visibleCount++;
-
+            visibleCount += 1;
         } else {
-
             card.style.display = "none";
-
         }
     });
 
     if (noResults) {
-        noResults.style.display =
-            visibleCount === 0 ? "block" : "none";
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
     }
 }
 
-if (searchInput) {
-    searchInput.addEventListener("input", filterProducts);
-}
-
-if (categoryFilter) {
-    categoryFilter.addEventListener("change", filterProducts);
-}
-
+if (searchInput) searchInput.addEventListener("input", filterProducts);
+if (categoryFilter) categoryFilter.addEventListener("change", filterProducts);
 </script>
+
 </body>
 </html>

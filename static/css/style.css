@@ -426,3 +426,41 @@ footer {
     text-decoration: underline;
 }
 
+.checkout-section {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.checkout-section h2 {
+    margin-bottom: 20px;
+    color: #17233c;
+}
+
+.checkout-section label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+}
+
+.checkout-section input {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.checkout-section button {
+    display: inline-block;
+    cursor: pointer;
+}
+

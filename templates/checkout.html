@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Mini Electronics Shop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+        .container {
+            max-width: 550px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+        h1 { text-align: center; color: #222; }
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover { background: #0056b3; }
+        .total {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Checkout</h1>
+
+        <form method="POST" action="{{ url_for('checkout') }}">
+            <label for="customer_name">Full Name</label>
+            <input type="text" id="customer_name"
+                   name="customer_name" required maxlength="150">
+
+            <label for="customer_email">Email Address</label>
+            <input type="email" id="customer_email"
+                   name="customer_email" required maxlength="150">
+
+            <div class="total">
+                Order Total: ₹{{ "%.2f"|format(total) }}
+            </div>
+
+            <button type="submit">Place Order</button>
+        </form>
+
+        <a class="back" href="{{ url_for('view_cart') }}">
+            Back to Cart
+        </a>
+    </div>
+</body>
+</html>
+

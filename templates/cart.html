@@ -26,9 +26,19 @@
 
         <h1>Your Shopping Cart</h1>
 
-        {% if cart_items %}
 
-        <div class="cart-items">
+{% if order_id %}
+<div class="checkout-section">
+    <h2>Order Placed Successfully!</h2>
+    <p>Thank you for shopping with us.</p>
+    <h3>Your Order ID: #{{ order_id }}</h3>
+    <a href="/" class="hero-button">Continue Shopping</a>
+</div>
+{% endif %}
+       
+        {% if cart_items %}        
+
+	<div class="cart-items">
 
             {% for item in cart_items %}
 
@@ -41,6 +51,17 @@
 
                     <h3>{{ item.product.name }}</h3>
 
+
+<label>
+    <input
+        type="checkbox"
+        name="selected_products"
+        value="{{ item.product.id }}"
+        form="checkout-form"
+        checked
+    >
+    Purchase this product
+</label>
                     <p>Price: ₹{{ "{:,.0f}".format(item.product.price) }}</p>
 
                     <p>Quantity: {{ item.quantity }}</p>
@@ -65,6 +86,31 @@
 
             <a href="/" class="hero-button">Continue Shopping</a>
 
+<div class="checkout-section">
+    <h2>Checkout</h2>
+
+    <form id="checkout-form" action="{{ url_for('checkout') }}" method="POST">
+        <label>Full Name</label>
+        <input
+            type="text"
+            name="customer_name"
+            placeholder="Enter your full name"
+            required
+        >
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            name="customer_email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <button type="submit" class="hero-button">
+            Place Order
+        </button>
+    </form>
+</div>
         </div>
 
         {% else %}
